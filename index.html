@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Font Size Converter</title>
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<style>
+		@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600;700&display=swap');
+
+		:root {
+			--bg: #1a1d23;
+			--surface: #22262e;
+			--surface-2: #2a2f39;
+			--border: #333844;
+			--accent: #d4a55a;
+			--accent-dim: rgba( 212, 165, 90, 0.15 );
+			--green: #6abf69;
+			--red: #e06c6c;
+			--text: #e8eaf0;
+			--text-dim: #8a909e;
+			--radius: 10px;
+		}
+
+		* {
+			box-sizing: border-box;
+			margin: 0;
+			padding: 0;
+		}
+
+		body {
+			background: var( --bg );
+			color: var( --text );
+			font-family: 'DM Sans', system-ui, sans-serif;
+			min-height: 100vh;
+			padding: 32px 16px 64px;
+		}
+
+		.wrap {
+			max-width: 760px;
+			margin: 0 auto;
+		}
+
+		/* Header */
+		header {
+			margin-bottom: 28px;
+		}
+
+		h1 {
+			font-family: 'DM Serif Display', serif;
+			font-weight: 400;
+			font-size: 2rem;
+			color: var( --accent );
+			line-height: 1.2;
+		}
+
+		.subtitle {
+			font-size: 0.9rem;
+			color: var( --text-dim );
+			margin-top: 4px;
+		}
+
+		/* Cards */
+		.card {
+			background: var( --surface );
+			border-radius: var( --radius );
+			border: 1px solid var( --border );
+			padding: 18px 20px;
+			margin-bottom: 18px;
+		}
+
+		.card__title {
+			font-size: 0.85rem;
+			font-weight: 600;
+			color: var( --text-dim );
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			margin-bottom: 16px;
+		}
+
+		/* Base settings */
+		.bases {
+			display: flex;
+			gap: 24px;
+			flex-wrap: wrap;
+		}
+
+		.field {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+
+		.field label {
+			font-size: 0.85rem;
+			color: var( --text-dim );
+		}
+
+		.field .hint {
+			font-size: 0.78rem;
+			color: var( --text-dim );
+		}
+
+		input[type="number"],
+		input[type="text"] {
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 6px;
+			color: var( --text );
+			font-size: 0.9rem;
+			font-family: inherit;
+			padding: 7px 10px;
+		}
+
+		input[type="number"] {
+			width: 90px;
+		}
+
+		input[type="number"]:focus,
+		input[type="text"]:focus,
+		select:focus {
+			outline: none;
+			border-color: var( --accent );
+		}
+
+		select {
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 6px;
+			color: var( --text );
+			font-size: 0.9rem;
+			font-family: inherit;
+			padding: 7px 10px;
+			cursor: pointer;
+		}
+
+		/* Single converter */
+		.convert-input {
+			display: flex;
+			align-items: flex-end;
+			gap: 10px;
+			flex-wrap: wrap;
+			margin-bottom: 20px;
+		}
+
+		.convert-input input[type="number"] {
+			width: 130px;
+			font-size: 1.1rem;
+		}
+
+		.results {
+			display: grid;
+			grid-template-columns: repeat( auto-fit, minmax( 130px, 1fr ) );
+			gap: 12px;
+		}
+
+		.result {
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 8px;
+			padding: 12px 14px;
+			cursor: pointer;
+			transition: border-color 0.15s, background 0.15s;
+		}
+
+		.result:hover {
+			border-color: var( --accent );
+			background: var( --accent-dim );
+		}
+
+		.result.is-source {
+			border-color: var( --accent );
+		}
+
+		.result__unit {
+			font-size: 0.78rem;
+			color: var( --text-dim );
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+		}
+
+		.result__value {
+			font-size: 1.2rem;
+			font-weight: 600;
+			color: var( --text );
+			margin-top: 4px;
+			word-break: break-all;
+		}
+
+		.result__copied {
+			font-size: 0.72rem;
+			color: var( --green );
+			height: 0.9rem;
+			margin-top: 2px;
+		}
+
+		/* Scale generator */
+		.scale-controls {
+			margin-bottom: 16px;
+		}
+
+		.scale-controls textarea {
+			width: 100%;
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 6px;
+			color: var( --text );
+			font-size: 0.9rem;
+			font-family: inherit;
+			padding: 8px 10px;
+			resize: vertical;
+			min-height: 48px;
+		}
+
+		.scale-controls textarea:focus {
+			outline: none;
+			border-color: var( --accent );
+		}
+
+		table {
+			width: 100%;
+			border-collapse: collapse;
+			font-size: 0.88rem;
+		}
+
+		th {
+			text-align: left;
+			font-size: 0.78rem;
+			font-weight: 600;
+			color: var( --text-dim );
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			padding: 8px 10px;
+			border-bottom: 1px solid var( --border );
+		}
+
+		td {
+			padding: 8px 10px;
+			border-bottom: 1px solid var( --border );
+			color: var( --text );
+		}
+
+		tr:last-child td {
+			border-bottom: none;
+		}
+
+		td.px-col {
+			color: var( --accent );
+			font-weight: 600;
+		}
+
+		/* Buttons */
+		.btn {
+			padding: 8px 18px;
+			border-radius: 6px;
+			font-size: 0.85rem;
+			font-weight: 600;
+			font-family: inherit;
+			border: none;
+			cursor: pointer;
+		}
+
+		.btn:not(:disabled):hover {
+			opacity: 0.85;
+		}
+
+		.btn--accent {
+			background: var( --accent );
+			color: #1a1d23;
+		}
+
+		.btn--ghost {
+			background: var( --surface-2 );
+			color: var( --text-dim );
+			border: 1px solid var( --border );
+		}
+
+		.scale-actions {
+			display: flex;
+			gap: 10px;
+			margin-top: 16px;
+			flex-wrap: wrap;
+			align-items: center;
+		}
+
+		.copy-note {
+			font-size: 0.78rem;
+			color: var( --green );
+		}
+
+		.css-output {
+			margin-top: 14px;
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 8px;
+			padding: 12px 14px;
+			font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+			font-size: 0.82rem;
+			color: var( --text );
+			white-space: pre;
+			overflow-x: auto;
+			display: none;
+		}
+
+		.css-output.is-visible {
+			display: block;
+		}
+	</style>
+</head>
+<body>
+
+	<div class="wrap">
+
+		<header>
+			<h1>Font Size Converter</h1>
+			<p class="subtitle">px · rem · em · pt · % – Base angeben, sofort umrechnen.</p>
+		</header><!-- end /header -->
+
+		<!-- Base settings -->
+		<div class="card">
+
+			<div class="card__title">Basis</div>
+
+			<div class="bases">
+
+				<div class="field">
+					<label for="base">Root font-size (für rem &amp; %)</label>
+					<div>
+						<input type="number" id="base" value="16" min="1" step="0.5"> px
+					</div>
+				</div>
+
+				<div class="field">
+					<label for="parent">Parent font-size (für em)</label>
+					<div>
+						<input type="number" id="parent" value="16" min="1" step="0.5"> px
+					</div>
+				</div>
+
+			</div><!-- end /.bases -->
+
+		</div><!-- end /.card Basis -->
+
+		<!-- Single converter -->
+		<div class="card">
+
+			<div class="card__title">Umrechnen</div>
+
+			<div class="convert-input">
+
+				<div class="field">
+					<label for="value">Wert</label>
+					<input type="number" id="value" value="20" step="0.5">
+				</div>
+
+				<div class="field">
+					<label for="unit">Einheit</label>
+					<select id="unit">
+						<option value="px" selected>px</option>
+						<option value="rem">rem</option>
+						<option value="em">em</option>
+						<option value="pt">pt</option>
+						<option value="percent">%</option>
+					</select>
+				</div>
+
+			</div><!-- end /.convert-input -->
+
+			<div class="results" id="results"></div>
+
+		</div><!-- end /.card Umrechnen -->
+
+		<!-- Scale generator -->
+		<div class="card">
+
+			<div class="card__title">Skala generieren</div>
+
+			<div class="scale-controls">
+				<label for="scale" class="hint">px-Werte, kommagetrennt</label>
+				<textarea id="scale">12, 14, 16, 18, 20, 24, 30, 36, 48, 64</textarea>
+			</div>
+
+			<table id="scale-table">
+				<thead>
+					<tr>
+						<th>px</th>
+						<th>rem</th>
+						<th>em</th>
+						<th>pt</th>
+						<th>%</th>
+					</tr>
+				</thead>
+				<tbody id="scale-body"></tbody>
+			</table>
+
+			<div class="scale-actions">
+				<button class="btn btn--accent" id="copy-css">CSS-Variablen kopieren</button>
+				<button class="btn btn--ghost" id="toggle-css">CSS anzeigen</button>
+				<span class="copy-note" id="scale-note"></span>
+			</div>
+
+			<pre class="css-output" id="css-output"></pre>
+
+		</div><!-- end /.card Skala -->
+
+	</div><!-- end /.wrap -->
+
+	<script>
+	(function() {
+		'use strict';
+
+		const PT_PER_PX = 72 / 96; // 1px = 0.75pt
+
+		const baseInput = document.querySelector( '#base' );
+		const parentInput = document.querySelector( '#parent' );
+		const valueInput = document.querySelector( '#value' );
+		const unitSelect = document.querySelector( '#unit' );
+		const resultsEl = document.querySelector( '#results' );
+		const scaleInput = document.querySelector( '#scale' );
+		const scaleBody = document.querySelector( '#scale-body' );
+		const cssOutput = document.querySelector( '#css-output' );
+		const scaleNote = document.querySelector( '#scale-note' );
+
+		const UNITS = [
+			{ key: 'px', label: 'px' },
+			{ key: 'rem', label: 'rem' },
+			{ key: 'em', label: 'em' },
+			{ key: 'pt', label: 'pt' },
+			{ key: 'percent', label: '%' }
+		];
+
+		// Current base values, fall back to 16 on empty/invalid input
+		const getBase = function() {
+			const v = parseFloat( baseInput.value );
+			return ( v > 0 ) ? v : 16;
+		};
+
+		const getParent = function() {
+			const v = parseFloat( parentInput.value );
+			return ( v > 0 ) ? v : 16;
+		};
+
+		// Convert any input unit to absolute px
+		const toPx = function( value, unit, base, parent ) {
+			switch ( unit ) {
+				case 'px': return value;
+				case 'rem': return value * base;
+				case 'em': return value * parent;
+				case 'pt': return value / PT_PER_PX;
+				case 'percent': return ( value / 100 ) * base;
+			}
+		};
+
+		// Convert px to a target unit
+		const fromPx = function( px, unit, base, parent ) {
+			switch ( unit ) {
+				case 'px': return px;
+				case 'rem': return px / base;
+				case 'em': return px / parent;
+				case 'pt': return px * PT_PER_PX;
+				case 'percent': return ( px / base ) * 100;
+			}
+		};
+
+		// Round to max 4 decimals, strip trailing zeros
+		const fmt = function( n ) {
+			if ( ! isFinite( n ) ) return '–';
+			return parseFloat( n.toFixed( 4 ) ).toString();
+		};
+
+		// Render single converter results
+		const renderResults = function() {
+			const base = getBase();
+			const parent = getParent();
+			const value = parseFloat( valueInput.value );
+			const sourceUnit = unitSelect.value;
+
+			resultsEl.innerHTML = '';
+
+			if ( ! isFinite( value ) ) return;
+
+			const px = toPx( value, sourceUnit, base, parent );
+
+			UNITS.forEach( u => {
+				const out = fromPx( px, u.key, base, parent );
+				const display = fmt( out ) + ( u.key === 'percent' ? '%' : u.key );
+
+				const card = document.createElement( 'div' );
+				card.className = 'result' + ( u.key === sourceUnit ? ' is-source' : '' );
+				card.innerHTML =
+					'<div class="result__unit">' + u.label + '</div>' +
+					'<div class="result__value">' + display + '</div>' +
+					'<div class="result__copied"></div>';
+
+				// Click to copy the value
+				card.addEventListener( 'click', function() {
+					copyText( display, card.querySelector( '.result__copied' ) );
+				});
+
+				resultsEl.appendChild( card );
+			});
+		};
+
+		// Copy helper with inline feedback
+		const copyText = function( text, noteEl ) {
+			navigator.clipboard.writeText( text ).then( () => {
+				if ( noteEl ) {
+					noteEl.textContent = 'Kopiert!';
+					setTimeout( () => { noteEl.textContent = ''; }, 1200 );
+				}
+			});
+		};
+
+		// Parse comma/space separated px values
+		const parseScale = function() {
+			return scaleInput.value
+				.split( /[\s,]+/ )
+				.map( v => parseFloat( v ) )
+				.filter( v => isFinite( v ) && v > 0 );
+		};
+
+		// Render scale table + build CSS string
+		const renderScale = function() {
+			const base = getBase();
+			const parent = getParent();
+			const values = parseScale();
+
+			scaleBody.innerHTML = '';
+			let css = ':root {\n';
+
+			values.forEach( px => {
+				const rem = fromPx( px, 'rem', base, parent );
+				const em = fromPx( px, 'em', base, parent );
+				const pt = fromPx( px, 'pt', base, parent );
+				const pct = fromPx( px, 'percent', base, parent );
+
+				const row = document.createElement( 'tr' );
+				row.innerHTML =
+					'<td class="px-col">' + fmt( px ) + 'px</td>' +
+					'<td>' + fmt( rem ) + 'rem</td>' +
+					'<td>' + fmt( em ) + 'em</td>' +
+					'<td>' + fmt( pt ) + 'pt</td>' +
+					'<td>' + fmt( pct ) + '%</td>';
+				scaleBody.appendChild( row );
+
+				css += '\t--fs-' + fmt( px ).replace( '.', '_' ) + ': ' + fmt( rem ) + 'rem;\n';
+			});
+
+			css += '}';
+			cssOutput.textContent = css;
+		};
+
+		// Recalculate everything
+		const updateAll = function() {
+			renderResults();
+			renderScale();
+		};
+
+		// Listeners
+		[ baseInput, parentInput, valueInput, scaleInput ].forEach( el => {
+			el.addEventListener( 'input', updateAll );
+		});
+
+		unitSelect.addEventListener( 'change', renderResults );
+
+		document.querySelector( '#copy-css' ).addEventListener( 'click', function() {
+			copyText( cssOutput.textContent, null );
+			scaleNote.textContent = 'CSS kopiert!';
+			setTimeout( () => { scaleNote.textContent = ''; }, 1500 );
+		});
+
+		document.querySelector( '#toggle-css' ).addEventListener( 'click', function() {
+			cssOutput.classList.toggle( 'is-visible' );
+			this.textContent = cssOutput.classList.contains( 'is-visible' ) ? 'CSS ausblenden' : 'CSS anzeigen';
+		});
+
+		// Initial render
+		updateAll();
+	})();
+	</script>
+
+</body>
+</html>
