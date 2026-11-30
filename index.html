@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
+
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="robots" content="noindex, nofollow">
 	<title>Font Size Converter</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
 	<style>
 		@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;600;700&display=swap');
 
@@ -21,9 +22,10 @@
 			--text: #e8eaf0;
 			--text-dim: #8a909e;
 			--radius: 10px;
+			--mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 		}
 
-		* {
+		*, *::before, *::after {
 			box-sizing: border-box;
 			margin: 0;
 			padding: 0;
@@ -34,21 +36,55 @@
 			color: var( --text );
 			font-family: 'DM Sans', system-ui, sans-serif;
 			min-height: 100vh;
+			line-height: 1.5;
 			padding: 32px 16px 64px;
+			position: relative; /* required for the ::before layer */
+		}
+
+		/* Background grid pattern */
+
+		body::before {
+			content: '';
+			position: fixed;
+			inset: 0;
+			z-index: -1;
+			background-image:
+				linear-gradient( to right, rgba( 255, 255, 255, 0.04 ) 1px, transparent 1px ),
+				linear-gradient( to bottom, rgba( 255, 255, 255, 0.04 ) 1px, transparent 1px );
+			background-size: 24px 24px;
+			mask-image: radial-gradient( ellipse at center, transparent, var( --bg ) );
+			-webkit-mask-image: radial-gradient( ellipse at center, transparent, var( --bg ) );
 		}
 
 		.wrap {
-			max-width: 760px;
+			max-width: 860px;
 			margin: 0 auto;
 		}
 
-		/* Header */
-		header {
-			margin-bottom: 28px;
+		/* Skip link */
+
+		.skip-link {
+			position: absolute;
+			left: -9999px;
+			top: 0;
+			background: var( --accent );
+			color: #1a1d23;
+			padding: 8px 14px;
+			border-radius: 6px;
+			font-size: 0.85rem;
+			font-weight: 600;
+			z-index: 10;
 		}
 
+		.skip-link:focus {
+			left: 16px;
+			top: 16px;
+		}
+
+		/* Header */
+
 		h1 {
-			font-family: 'DM Serif Display', serif;
+			font-family: 'DM Serif Display', Georgia, serif;
 			font-weight: 400;
 			font-size: 2rem;
 			color: var( --accent );
@@ -58,21 +94,22 @@
 		.subtitle {
 			font-size: 0.9rem;
 			color: var( --text-dim );
-			margin-top: 4px;
+			margin: 4px 0 24px;
 		}
 
-		/* Cards */
+		/* Surface card */
+
 		.card {
 			background: var( --surface );
-			border-radius: var( --radius );
 			border: 1px solid var( --border );
+			border-radius: var( --radius );
 			padding: 18px 20px;
-			margin-bottom: 18px;
+			margin-bottom: 16px;
 		}
 
 		.card__title {
-			font-size: 0.85rem;
-			font-weight: 600;
+			font-size: 0.72rem;
+			font-weight: 700;
 			color: var( --text-dim );
 			text-transform: uppercase;
 			letter-spacing: 0.04em;
@@ -80,6 +117,7 @@
 		}
 
 		/* Base settings */
+
 		.bases {
 			display: flex;
 			gap: 24px;
@@ -97,61 +135,98 @@
 			color: var( --text-dim );
 		}
 
-		.field .hint {
-			font-size: 0.78rem;
+		.field__input {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			font-size: 0.85rem;
 			color: var( --text-dim );
 		}
 
-		input[type="number"],
-		input[type="text"] {
+		/* Inputs */
+
+		input[type="number"] {
+			width: 100px;
 			background: var( --surface-2 );
 			border: 1px solid var( --border );
 			border-radius: 6px;
 			color: var( --text );
-			font-size: 0.9rem;
-			font-family: inherit;
-			padding: 7px 10px;
-		}
-
-		input[type="number"] {
-			width: 90px;
-		}
-
-		input[type="number"]:focus,
-		input[type="text"]:focus,
-		select:focus {
+			font-family: var( --mono );
+			font-size: 0.95rem;
+			padding: 9px 12px;
 			outline: none;
+		}
+
+		input[type="number"]:focus { border-color: var( --accent ); }
+
+		textarea {
+			width: 100%;
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			border-radius: 6px;
+			color: var( --text );
+			font-family: var( --mono );
+			font-size: 0.9rem;
+			padding: 9px 12px;
+			outline: none;
+			resize: vertical;
+			min-height: 48px;
+		}
+
+		textarea:focus { border-color: var( --accent ); }
+
+		/* Visible focus for keyboard users */
+
+		input:focus-visible,
+		textarea:focus-visible,
+		button:focus-visible,
+		.chip:focus-visible,
+		.result:focus-visible {
+			outline: 2px solid var( --accent );
+			outline-offset: 2px;
+		}
+
+		/* Toggle chips (unit selection) */
+
+		.chips {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 6px;
+		}
+
+		.chip {
+			background: var( --surface-2 );
+			border: 1px solid var( --border );
+			color: var( --text-dim );
+			font-family: inherit;
+			font-size: 0.78rem;
+			font-weight: 600;
+			padding: 6px 14px;
+			border-radius: 999px;
+			cursor: pointer;
+			transition: background 0.15s, color 0.15s, border-color 0.15s;
+		}
+
+		.chip:hover { color: var( --text ); border-color: var( --accent ); }
+
+		.chip[aria-pressed="true"] {
+			background: var( --accent );
+			color: #1a1d23;
 			border-color: var( --accent );
 		}
 
-		select {
-			background: var( --surface-2 );
-			border: 1px solid var( --border );
-			border-radius: 6px;
-			color: var( --text );
-			font-size: 0.9rem;
-			font-family: inherit;
-			padding: 7px 10px;
-			cursor: pointer;
-		}
-
 		/* Single converter */
+
 		.convert-input {
 			display: flex;
-			align-items: flex-end;
-			gap: 10px;
+			gap: 28px;
 			flex-wrap: wrap;
 			margin-bottom: 20px;
 		}
 
-		.convert-input input[type="number"] {
-			width: 130px;
-			font-size: 1.1rem;
-		}
-
 		.results {
 			display: grid;
-			grid-template-columns: repeat( auto-fit, minmax( 130px, 1fr ) );
+			grid-template-columns: repeat( auto-fit, minmax( 140px, 1fr ) );
 			gap: 12px;
 		}
 
@@ -161,6 +236,8 @@
 			border-radius: 8px;
 			padding: 12px 14px;
 			cursor: pointer;
+			text-align: left;
+			font-family: inherit;
 			transition: border-color 0.15s, background 0.15s;
 		}
 
@@ -169,19 +246,19 @@
 			background: var( --accent-dim );
 		}
 
-		.result.is-source {
-			border-color: var( --accent );
-		}
+		.result.is-source { border-color: var( --accent ); }
 
 		.result__unit {
-			font-size: 0.78rem;
+			font-size: 0.68rem;
 			color: var( --text-dim );
 			text-transform: uppercase;
 			letter-spacing: 0.04em;
+			font-weight: 700;
 		}
 
 		.result__value {
-			font-size: 1.2rem;
+			font-family: var( --mono );
+			font-size: 1.15rem;
 			font-weight: 600;
 			color: var( --text );
 			margin-top: 4px;
@@ -189,45 +266,35 @@
 		}
 
 		.result__copied {
-			font-size: 0.72rem;
+			font-size: 0.68rem;
 			color: var( --green );
+			font-weight: 700;
 			height: 0.9rem;
-			margin-top: 2px;
+			margin-top: 3px;
 		}
 
 		/* Scale generator */
-		.scale-controls {
-			margin-bottom: 16px;
-		}
 
-		.scale-controls textarea {
-			width: 100%;
-			background: var( --surface-2 );
-			border: 1px solid var( --border );
-			border-radius: 6px;
-			color: var( --text );
-			font-size: 0.9rem;
-			font-family: inherit;
-			padding: 8px 10px;
-			resize: vertical;
-			min-height: 48px;
-		}
-
-		.scale-controls textarea:focus {
-			outline: none;
-			border-color: var( --accent );
+		.scale-label {
+			display: block;
+			font-size: 0.85rem;
+			color: var( --text-dim );
+			margin-bottom: 6px;
 		}
 
 		table {
 			width: 100%;
 			border-collapse: collapse;
+			font-family: var( --mono );
 			font-size: 0.88rem;
+			margin-top: 16px;
 		}
 
 		th {
 			text-align: left;
-			font-size: 0.78rem;
-			font-weight: 600;
+			font-family: 'DM Sans', sans-serif;
+			font-size: 0.68rem;
+			font-weight: 700;
 			color: var( --text-dim );
 			text-transform: uppercase;
 			letter-spacing: 0.04em;
@@ -241,9 +308,7 @@
 			color: var( --text );
 		}
 
-		tr:last-child td {
-			border-bottom: none;
-		}
+		tr:last-child td { border-bottom: none; }
 
 		td.px-col {
 			color: var( --accent );
@@ -251,29 +316,32 @@
 		}
 
 		/* Buttons */
-		.btn {
-			padding: 8px 18px;
-			border-radius: 6px;
-			font-size: 0.85rem;
-			font-weight: 600;
-			font-family: inherit;
-			border: none;
-			cursor: pointer;
-		}
 
-		.btn:not(:disabled):hover {
-			opacity: 0.85;
-		}
-
-		.btn--accent {
+		button {
 			background: var( --accent );
 			color: #1a1d23;
+			border: none;
+			border-radius: 6px;
+			font-family: inherit;
+			font-size: 0.85rem;
+			font-weight: 600;
+			padding: 9px 18px;
+			cursor: pointer;
+			transition: opacity 0.15s;
 		}
 
-		.btn--ghost {
+		button:hover { opacity: 0.85; }
+
+		button.secondary {
 			background: var( --surface-2 );
 			color: var( --text-dim );
 			border: 1px solid var( --border );
+		}
+
+		button.secondary:hover {
+			opacity: 1;
+			color: var( --text );
+			border-color: var( --accent );
 		}
 
 		.scale-actions {
@@ -287,6 +355,7 @@
 		.copy-note {
 			font-size: 0.78rem;
 			color: var( --green );
+			font-weight: 600;
 		}
 
 		.css-output {
@@ -295,7 +364,7 @@
 			border: 1px solid var( --border );
 			border-radius: 8px;
 			padding: 12px 14px;
-			font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+			font-family: var( --mono );
 			font-size: 0.82rem;
 			color: var( --text );
 			white-space: pre;
@@ -303,119 +372,281 @@
 			display: none;
 		}
 
-		.css-output.is-visible {
-			display: block;
+		.css-output.is-visible { display: block; }
+
+		/* Intro heading above stacked accordions */
+
+		.legend-head {
+			margin-top: 28px;
+			margin-bottom: 6px;
+			font-size: 0.72rem;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			color: var( --text-dim );
+			font-weight: 700;
+		}
+
+		.legend-head + .faq { margin-top: 0; }
+		.faq + .faq { margin-top: 8px; }
+
+		/* Accordion */
+
+		.faq {
+			background: var( --surface );
+			border: 1px solid var( --border );
+			border-radius: var( --radius );
+			padding: 0 20px;
+			margin-top: 24px;
+		}
+
+		.faq > summary {
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 16px 0;
+			font-size: 0.9rem;
+			font-weight: 700;
+			color: var( --text );
+			cursor: pointer;
+			list-style: none;
+		}
+
+		.faq > summary::-webkit-details-marker { display: none; }
+
+		.faq > summary::before {
+			content: "";
+			width: 7px;
+			height: 7px;
+			border-right: 2px solid var( --accent );
+			border-bottom: 2px solid var( --accent );
+			transform: rotate( -45deg );
+			transition: transform 0.2s;
+			flex-shrink: 0;
+		}
+
+		.faq[open] > summary::before { transform: rotate( 45deg ); }
+
+		.faq__body {
+			padding-bottom: 20px;
+			font-size: 0.85rem;
+			color: var( --text-dim );
+		}
+
+		.faq__body p { margin-bottom: 10px; }
+		.faq__body p:last-child { margin-bottom: 0; }
+		.faq__body strong { color: var( --text ); }
+		.faq__body code {
+			font-family: var( --mono );
+			font-size: 0.82em;
+			color: var( --accent );
+		}
+
+		/* Definition list inside an accordion (field reference) */
+
+		.faq dl {
+			display: grid;
+			grid-template-columns: 160px 1fr;
+			gap: 12px 16px;
+			margin: 0;
+		}
+
+		.faq dt {
+			font-family: var( --mono );
+			font-size: 0.82rem;
+			font-weight: 600;
+			color: var( --accent );
+			word-break: break-word;
+		}
+
+		.faq dd { margin: 0; font-size: 0.85rem; color: var( --text-dim ); }
+		.faq dd strong { color: var( --text ); font-weight: 600; }
+
+		/* Recommended-value highlight */
+
+		.rec { color: var( --green ); font-weight: 600; white-space: nowrap; }
+
+		@media ( max-width: 520px ) {
+			.faq dl { grid-template-columns: 1fr; gap: 3px 0; }
+			.faq dd { margin-bottom: 10px; }
+			.faq dd:last-child { margin-bottom: 0; }
 		}
 	</style>
+
 </head>
 <body>
 
+	<a href="#main-content" class="skip-link" aria-label="Zum Hauptinhalt springen">Zum Hauptinhalt springen</a>
+
 	<div class="wrap">
 
-		<header>
-			<h1>Font Size Converter</h1>
-			<p class="subtitle">px · rem · em · pt · % – Base angeben, sofort umrechnen.</p>
-		</header><!-- end /header -->
+		<h1>Font Size Converter</h1>
+		<p class="subtitle">px &middot; rem &middot; em &middot; pt &middot; % umrechnen &middot; ohne Backend</p>
 
-		<!-- Base settings -->
-		<div class="card">
+		<main id="main-content">
 
-			<div class="card__title">Basis</div>
+			<!-- Base settings -->
+			<div class="card">
 
-			<div class="bases">
+				<div class="card__title">Basis</div>
 
-				<div class="field">
-					<label for="base">Root font-size (für rem &amp; %)</label>
-					<div>
-						<input type="number" id="base" value="16" min="1" step="0.5"> px
+				<div class="bases">
+
+					<div class="field">
+						<label for="base">Root font-size (rem &amp; %)</label>
+						<div class="field__input">
+							<input type="number" id="base" value="16" min="1" step="0.5"> px
+						</div>
 					</div>
-				</div>
 
-				<div class="field">
-					<label for="parent">Parent font-size (für em)</label>
-					<div>
-						<input type="number" id="parent" value="16" min="1" step="0.5"> px
+					<div class="field">
+						<label for="parent">Parent font-size (em)</label>
+						<div class="field__input">
+							<input type="number" id="parent" value="16" min="1" step="0.5"> px
+						</div>
 					</div>
-				</div>
 
-			</div><!-- end /.bases -->
+				</div><!-- end /.bases -->
 
-		</div><!-- end /.card Basis -->
+			</div><!-- end /.card Basis -->
 
-		<!-- Single converter -->
-		<div class="card">
+			<!-- Single converter -->
+			<div class="card">
 
-			<div class="card__title">Umrechnen</div>
+				<div class="card__title">Umrechnen</div>
 
-			<div class="convert-input">
+				<div class="convert-input">
 
-				<div class="field">
-					<label for="value">Wert</label>
-					<input type="number" id="value" value="20" step="0.5">
-				</div>
+					<div class="field">
+						<label for="value">Wert</label>
+						<div class="field__input">
+							<input type="number" id="value" value="20" step="0.5">
+						</div>
+					</div>
 
-				<div class="field">
-					<label for="unit">Einheit</label>
-					<select id="unit">
-						<option value="px" selected>px</option>
-						<option value="rem">rem</option>
-						<option value="em">em</option>
-						<option value="pt">pt</option>
-						<option value="percent">%</option>
-					</select>
-				</div>
+					<div class="field">
+						<label id="unit-label">Einheit</label>
+						<div class="chips" id="unit-chips" role="group" aria-labelledby="unit-label"></div>
+					</div>
 
-			</div><!-- end /.convert-input -->
+				</div><!-- end /.convert-input -->
 
-			<div class="results" id="results"></div>
+				<div class="results" id="results" role="status" aria-live="polite"></div>
 
-		</div><!-- end /.card Umrechnen -->
+			</div><!-- end /.card Umrechnen -->
 
-		<!-- Scale generator -->
-		<div class="card">
+			<!-- Scale generator -->
+			<div class="card">
 
-			<div class="card__title">Skala generieren</div>
+				<div class="card__title">Skala generieren</div>
 
-			<div class="scale-controls">
-				<label for="scale" class="hint">px-Werte, kommagetrennt</label>
+				<label for="scale" class="scale-label">px-Werte, kommagetrennt</label>
 				<textarea id="scale">12, 14, 16, 18, 20, 24, 30, 36, 48, 64</textarea>
+
+				<table id="scale-table">
+					<thead>
+						<tr>
+							<th>px</th>
+							<th>rem</th>
+							<th>em</th>
+							<th>pt</th>
+							<th>%</th>
+						</tr>
+					</thead>
+					<tbody id="scale-body"></tbody>
+				</table>
+
+				<div class="scale-actions">
+					<button id="copy-css">CSS-Variablen kopieren</button>
+					<button class="secondary" id="toggle-css">CSS anzeigen</button>
+					<span class="copy-note" id="scale-note" role="status" aria-live="polite"></span>
+				</div>
+
+				<pre class="css-output" id="css-output"></pre>
+
+			</div><!-- end /.card Skala -->
+
+		</main><!-- end /#main-content -->
+
+		<p class="legend-head">Erklärungen</p>
+
+		<details class="faq">
+
+			<summary>Was macht das Tool?</summary>
+
+			<div class="faq__body">
+
+				<p>Rechnet eine Schriftgröße zwischen <strong>px</strong>, <strong>rem</strong>, <strong>em</strong>, <strong>pt</strong> und <strong>%</strong> um. Einen Wert mit Einheit eingeben, alle anderen Einheiten erscheinen sofort &ndash; ein Klick auf eine Karte kopiert den Wert.</p>
+
+				<p>Darunter erzeugt der Skala-Generator aus einer px-Liste eine komplette Tabelle plus fertige <code>:root</code>-CSS-Variablen (<code>--fs-16: 1rem;</code>). Alles läuft lokal im Browser, nichts wird hochgeladen.</p>
+
 			</div>
 
-			<table id="scale-table">
-				<thead>
-					<tr>
-						<th>px</th>
-						<th>rem</th>
-						<th>em</th>
-						<th>pt</th>
-						<th>%</th>
-					</tr>
-				</thead>
-				<tbody id="scale-body"></tbody>
-			</table>
+		</details>
 
-			<div class="scale-actions">
-				<button class="btn btn--accent" id="copy-css">CSS-Variablen kopieren</button>
-				<button class="btn btn--ghost" id="toggle-css">CSS anzeigen</button>
-				<span class="copy-note" id="scale-note"></span>
+		<details class="faq">
+
+			<summary>Felder &amp; Optionen</summary>
+
+			<div class="faq__body">
+
+				<dl>
+
+					<dt>Root font-size</dt>
+					<dd>Bezugsgröße für <code>rem</code> und <code>%</code> (Schriftgröße des <code>&lt;html&gt;</code>-Elements). Browser-Default <span class="rec">16px</span>.</dd>
+
+					<dt>Parent font-size</dt>
+					<dd>Bezugsgröße für <code>em</code> (Schriftgröße des Elternelements). Nur relevant, wenn <code>em</code> gebraucht wird. Default <span class="rec">16px</span>.</dd>
+
+					<dt>Wert + Einheit</dt>
+					<dd>Ausgangswert und seine Einheit. Die Quell-Einheit ist gold markiert, die übrigen vier werden daraus berechnet.</dd>
+
+					<dt>px-Werte</dt>
+					<dd>Komma- oder leerzeichengetrennte px-Liste für die Skala. Ergibt Tabelle und CSS-Variablen zum Kopieren.</dd>
+
+				</dl>
+
 			</div>
 
-			<pre class="css-output" id="css-output"></pre>
+		</details>
 
-		</div><!-- end /.card Skala -->
+		<details class="faq">
+
+			<summary>Einheiten &amp; Formeln</summary>
+
+			<div class="faq__body">
+
+				<dl>
+
+					<dt>rem</dt>
+					<dd>Relativ zur Root. <strong>rem = px &divide; Root</strong>. Bei Root 16px sind 20px = <span class="rec">1.25rem</span>.</dd>
+
+					<dt>em</dt>
+					<dd>Relativ zum Parent. <strong>em = px &divide; Parent</strong>. Verschachtelt sich, deshalb eigenes Parent-Feld.</dd>
+
+					<dt>pt</dt>
+					<dd>Punkt (Print). CSS-Referenz 96px = 72pt, also <strong>pt = px &times; 0.75</strong>.</dd>
+
+					<dt>%</dt>
+					<dd>Wie rem, aber mal 100. <strong>% = px &divide; Root &times; 100</strong>. 100% = Root-Größe.</dd>
+
+				</dl>
+
+			</div>
+
+		</details>
 
 	</div><!-- end /.wrap -->
 
 	<script>
-	(function() {
-		'use strict';
+	( function() {
+		"use strict";
 
 		const PT_PER_PX = 72 / 96; // 1px = 0.75pt
 
 		const baseInput = document.querySelector( '#base' );
 		const parentInput = document.querySelector( '#parent' );
 		const valueInput = document.querySelector( '#value' );
-		const unitSelect = document.querySelector( '#unit' );
+		const unitChips = document.querySelector( '#unit-chips' );
 		const resultsEl = document.querySelector( '#results' );
 		const scaleInput = document.querySelector( '#scale' );
 		const scaleBody = document.querySelector( '#scale-body' );
@@ -429,6 +660,8 @@
 			{ key: 'pt', label: 'pt' },
 			{ key: 'percent', label: '%' }
 		];
+
+		let sourceUnit = 'px';
 
 		// Current base values, fall back to 16 on empty/invalid input
 		const getBase = function() {
@@ -469,12 +702,32 @@
 			return parseFloat( n.toFixed( 4 ) ).toString();
 		};
 
+		// Build the unit toggle chips once
+		const buildChips = function() {
+			UNITS.forEach( u => {
+				const chip = document.createElement( 'button' );
+				chip.className = 'chip';
+				chip.type = 'button';
+				chip.textContent = u.label;
+				chip.setAttribute( 'aria-pressed', u.key === sourceUnit ? 'true' : 'false' );
+
+				chip.addEventListener( 'click', function() {
+					sourceUnit = u.key;
+					unitChips.querySelectorAll( '.chip' ).forEach( ( c, i ) => {
+						c.setAttribute( 'aria-pressed', UNITS[ i ].key === sourceUnit ? 'true' : 'false' );
+					});
+					renderResults();
+				});
+
+				unitChips.appendChild( chip );
+			});
+		};
+
 		// Render single converter results
 		const renderResults = function() {
 			const base = getBase();
 			const parent = getParent();
 			const value = parseFloat( valueInput.value );
-			const sourceUnit = unitSelect.value;
 
 			resultsEl.innerHTML = '';
 
@@ -486,8 +739,10 @@
 				const out = fromPx( px, u.key, base, parent );
 				const display = fmt( out ) + ( u.key === 'percent' ? '%' : u.key );
 
-				const card = document.createElement( 'div' );
+				const card = document.createElement( 'button' );
 				card.className = 'result' + ( u.key === sourceUnit ? ' is-source' : '' );
+				card.type = 'button';
+				card.setAttribute( 'aria-label', u.label + ' ' + display + ' kopieren' );
 				card.innerHTML =
 					'<div class="result__unit">' + u.label + '</div>' +
 					'<div class="result__value">' + display + '</div>' +
@@ -562,8 +817,6 @@
 			el.addEventListener( 'input', updateAll );
 		});
 
-		unitSelect.addEventListener( 'change', renderResults );
-
 		document.querySelector( '#copy-css' ).addEventListener( 'click', function() {
 			copyText( cssOutput.textContent, null );
 			scaleNote.textContent = 'CSS kopiert!';
@@ -576,6 +829,7 @@
 		});
 
 		// Initial render
+		buildChips();
 		updateAll();
 	})();
 	</script>
